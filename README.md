@@ -204,10 +204,10 @@ Rules:
 | Person | Modules owned |
 |---|---|
 | Chenda (lead) | Foundation, 1 Authentication |
-| Pheng | 3 Restaurant Management, 5 Search & Filter |
+| Sathya | 3 Restaurant Management, 5 Search & Filter |
 | Chetra | 4 Menu / Food Items, 2 User Profile |
 | Manut | 6 Shopping Cart, 8 Payment |
-| Sathya | 7 Order Management |
+| Pheng | 7 Order Management |
 
 ---
 
