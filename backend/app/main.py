@@ -9,6 +9,9 @@ from app import models  # noqa: F401  (loads all tables so create_all can see th
 from app.core.config import settings
 from app.database import Base, engine, get_db
 
+from fastapi import APIRouter 
+from app.routers import auth,cart,menu,orders,payments,restaurants,search,users 
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -18,6 +21,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="Food Ordering API", lifespan=lifespan)
+api = APIRouter()
 
 app.add_middleware(
     CORSMiddleware,
@@ -29,8 +33,14 @@ app.add_middleware(
 
 # Each module owner adds their router here, for example:
 # from app.routers import auth
-# app.include_router(auth.router, prefix="/auth", tags=["Auth"])
-
+app.include_router(auth.router, prefix="/auth", tags=["Authentication"])
+app.include_router(users.router, prefix="/users", tags=["User Profile"])
+app.include_router(restaurants.router, prefix="/restaurants", tags=["Restaurants"])
+app.include_router(menu.router, tags=["Menu"])
+app.include_router(search.router, prefix="/search", tags=["Search"])
+app.include_router(cart.router, prefix="/cart", tags=["Cart"])
+app.include_router(orders.router, prefix="/orders", tags=["Orders"])
+app.include_router(payments.router, tags=["Payments"])
 
 @app.get("/")
 def root():
