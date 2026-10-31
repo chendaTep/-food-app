@@ -33,7 +33,7 @@ app.add_middleware(
 
 # Each module owner adds their router here, for example:
 # from app.routers import auth
-app.include_router(auth.router, prefix="/auth", tags=["Authentication"])
+app.include_router(auth.router)
 app.include_router(users.router, prefix="/users", tags=["User Profile"])
 app.include_router(restaurants.router, prefix="/restaurants", tags=["Restaurants"])
 app.include_router(menu.router, tags=["Menu"])
