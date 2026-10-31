@@ -2,10 +2,10 @@ from fastapi import APIRouter, Depends , HTTPException
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.schemas.auth import RegisterRequest
+from app.schemas.auth import RegisterRequest , LoginRequest
 from app.models.user import User
-from app.core.security import hash_password
-from app.schemas.users import UserResponse 
+from app.core.security import hash_password , verify_password , create_access_token
+from app.schemas.users import UserResponse , LoginRespone
 
 router = APIRouter( 
                    prefix="/auth",
@@ -41,4 +41,35 @@ def register_user (
         name= new_user.name,
         email= new_user.email, 
         role= new_user.role 
+    )
+
+
+
+@router.post("/login")
+def login_user (
+    user:LoginRequest, 
+    db : Session = Depends(get_db)
+): 
+   found_user = db.query(User).filter(User.email == user.email).first()
+   
+   if not found_user:
+       raise HTTPException (
+           status_code=401 , # 401 == Unauthorized
+           detail="Invalid email or password."
+       ) 
+   verified_password = verify_password(user.password,found_user.password_hash) 
+   
+   if not verified_password: 
+        raise HTTPException (
+                  status_code=401, # 401 == Unauthorized
+                  detail="Invalid email or password."
+              ) 
+   access_token = create_access_token({"sub": str(found_user.id)})
+   
+   return LoginRespone(
+        id= found_user.id, 
+        name= found_user.name,
+        email= found_user.email, 
+        role= found_user.role , 
+        access_token=access_token
     )
