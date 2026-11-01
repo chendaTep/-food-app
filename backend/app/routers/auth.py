@@ -41,10 +41,7 @@ def register_user (
         id= new_user.id, 
         name= new_user.name,
         email= new_user.email, 
-        role= new_user.role 
-    )
-
-
+        role= new_user.role )
 
 @router.post("/login")
 def login_user (
@@ -74,9 +71,8 @@ def login_user (
         role= found_user.role , 
         access_token=access_token
     )
+
    
-
-
 @router.get("/me",response_model=UserResponse)
 def get_me(current_user: User = Depends(get_current_user)):
     return UserResponse(
