@@ -6,6 +6,7 @@ from app.schemas.auth import RegisterRequest , LoginRequest
 from app.models.user import User
 from app.core.security import hash_password , verify_password , create_access_token
 from app.schemas.users import UserResponse , LoginRespone
+from app.core.dependencies import get_current_user , require_role
 
 router = APIRouter( 
                    prefix="/auth",
@@ -40,10 +41,7 @@ def register_user (
         id= new_user.id, 
         name= new_user.name,
         email= new_user.email, 
-        role= new_user.role 
-    )
-
-
+        role= new_user.role )
 
 @router.post("/login")
 def login_user (
@@ -73,3 +71,24 @@ def login_user (
         role= found_user.role , 
         access_token=access_token
     )
+
+   
+@router.get("/me",response_model=UserResponse)
+def get_me(current_user: User = Depends(get_current_user)):
+    return UserResponse(
+        id=current_user.id,
+        name=current_user.name,
+        email=current_user.email, 
+        role= current_user.role 
+    ) 
+    
+
+@router.get("/admin-only")
+def admin_only(user:User = Depends(require_role("admin"))):
+    return {"message": f"Hello admin {user.name}"}
+
+
+@router.get("/owner-only")
+def owner_only(user: User = Depends(require_role("owner", "admin"))):
+    return {"message": f"Hello {user.name}"}
+    
