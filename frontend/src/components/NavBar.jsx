@@ -4,6 +4,7 @@ import { useAuth } from "../context/AuthContext";
 // Teammates: add your page here. "roles" says who sees the link.
 const links = [
   { to: "/", label: "Home", roles: ["customer", "owner", "admin"] },
+  { to: "/profile", label: "Profile", roles: ["customer", "owner", "admin"] },
 ];
 
 export default function Navbar() {
