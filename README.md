@@ -205,9 +205,10 @@ Rules:
 |---|---|
 | Chenda (lead) | Foundation, 1 Authentication |
 | Sathya | 3 Restaurant Management, 5 Search & Filter |
-| Chetra | 4 Menu / Food Items, 2 User Profile |
+| Chetra | 4 Menu / Food Items,  |
 | Manut | 6 Shopping Cart, 8 Payment |
 | Pheng | 7 Order Management |
+| Lymeng| 2 User Profile|
 
 ---
 
