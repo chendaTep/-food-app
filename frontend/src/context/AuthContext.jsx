@@ -21,9 +21,15 @@ export function AuthProvider({ children }) {
     localStorage.removeItem("user");
     setUser(null);
   }
+  
+    function updateUser(newInfo) {
+    const merged = { ...user, ...newInfo };
+    localStorage.setItem("user", JSON.stringify(merged));
+    setUser(merged);
+  }
 
   return (
-    <AuthContext.Provider value={{ user, login, logout }}>
+    <AuthContext.Provider value={{ user, login, logout, updateUser }}>
       {children}
     </AuthContext.Provider>
   );
