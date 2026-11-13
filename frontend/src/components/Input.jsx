@@ -1,11 +1,12 @@
-export default function Input({ label, ...props }) {
+export default function Input({ type = "text", placeholder, value, onChange, required }) {
   return (
-    <label className="block">
-      <span className="mb-1.5 block text-sm text-muted">{label}</span>
-      <input
-        className="w-full rounded-xl border border-line bg-page px-4 py-3 text-ink outline-none transition placeholder:text-muted/50 focus:border-brand focus:ring-2 focus:ring-brand/30"
-        {...props}
-      />
-    </label>
+    <input
+      type={type}
+      placeholder={placeholder}
+      value={value}
+      onChange={onChange}
+      required={required}
+      className="w-full px-4 py-2 rounded-xl border border-line bg-surface text-ink focus:outline-none focus:ring-2 focus:ring-primary/50"
+    />
   );
 }
