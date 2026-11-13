@@ -5,6 +5,7 @@ import Layout from "./components/Layout";
 import HomePage from "./features/home/HomePage";
 import LoginPage from "./features/auth/LoginPage";
 import RegisterPage from "./features/auth/RegisterPage";
+import MenuPage from "./features/menu/MenuPage";
 
 export default function App() {
   return (
@@ -16,7 +17,8 @@ export default function App() {
       {/* Pages that need login, all inside the Layout */}
       <Route element={<ProtectedRoute><Layout /></ProtectedRoute>}>
         <Route path="/" element={<HomePage />} />
-        {/* Teammates add their pages here */}
+
+        <Route path="/menu" element={<MenuPage />} />
       </Route>
     </Routes>
   );
