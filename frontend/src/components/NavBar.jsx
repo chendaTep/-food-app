@@ -5,6 +5,7 @@ import { useAuth } from "../context/AuthContext";
 const links = [
   { to: "/", label: "Home", roles: ["customer", "owner", "admin"] },
   { to: "/profile", label: "Profile", roles: ["customer", "owner", "admin"] },
+  { to: "/manage-restaurants", label: "Manage Restaurants", roles: ["owner", "admin"] },
 ];
 
 export default function Navbar() {

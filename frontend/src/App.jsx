@@ -1,4 +1,6 @@
 import { Routes, Route } from "react-router-dom";
+import RestaurantManagePage from "./features/restaurants/RestaurantManagePage";
+import SearchPage from "./features/search/SearchPage";
 import ProtectedRoute from "./components/ProtectedRoute";
 import PublicRoute from "./components/PublicRoute";
 import Layout from "./components/Layout";
@@ -17,8 +19,16 @@ export default function App() {
       {/* Pages that need login, all inside the Layout */}
       <Route element={<ProtectedRoute><Layout /></ProtectedRoute>}>
         <Route path="/" element={<HomePage />} />
-        {/* Teammates add their pages here */}
         <Route path="/profile" element={<ProfilePage />} />
+        <Route path="/search" element={<SearchPage />} />
+        <Route
+          path="/manage-restaurants"
+          element={
+            <ProtectedRoute roles={["owner", "admin"]}>
+              <RestaurantManagePage />
+            </ProtectedRoute>
+          }
+        />
       </Route>
     </Routes>
   );
