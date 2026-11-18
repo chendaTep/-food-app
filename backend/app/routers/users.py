@@ -7,6 +7,9 @@ from app.schemas.users import UserResponse, ProfileUpdate, PasswordChange
 from app.core.security import hash_password, verify_password
 from app.core.dependencies import get_current_user
 
+from app.models.profile import UserProfile
+from app.schemas.users import UserResponse, ProfileUpdate, PasswordChange, ExtraProfile
+
 router = APIRouter()
 
 
@@ -60,3 +63,33 @@ def change_password(
     current_user.password_hash = hash_password(data.new_password)
     db.commit()
     return {"message": "Password updated successfully."}
+
+# GET /users/me/extra  -> favorite place + picture
+@router.get("/me/extra", response_model=ExtraProfile)
+def get_extra(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    p = db.query(UserProfile).filter(UserProfile.user_id == current_user.id).first()
+    if not p:
+        return ExtraProfile()
+    return ExtraProfile(favorite_place=p.favorite_place, avatar=p.avatar)
+
+
+# PUT /users/me/extra  -> save favorite place + picture
+@router.put("/me/extra", response_model=ExtraProfile)
+def update_extra(
+    data: ExtraProfile,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    p = db.query(UserProfile).filter(UserProfile.user_id == current_user.id).first()
+    if not p:
+        p = UserProfile(user_id=current_user.id)
+        db.add(p)
+
+    p.favorite_place = data.favorite_place
+    p.avatar = data.avatar
+    db.commit()
+    db.refresh(p)
+    return ExtraProfile(favorite_place=p.favorite_place, avatar=p.avatar)
