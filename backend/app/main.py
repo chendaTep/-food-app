@@ -1,4 +1,5 @@
 from contextlib import asynccontextmanager
+from app.routers import payments
 
 from fastapi import Depends, FastAPI, APIRouter
 from fastapi.middleware.cors import CORSMiddleware
@@ -41,8 +42,7 @@ app.include_router(menu.router, tags=["Menu"])
 app.include_router(search.router, prefix="/search", tags=["Search"])
 app.include_router(cart.router, prefix="/cart", tags=["Cart"])
 app.include_router(orders.router, prefix="/orders", tags=["Orders"])
-app.include_router(payments.router, tags=["Payments"])
-
+app.include_router(payments.router, prefix="/payments", tags=["Payments"])
 @app.get("/")
 def root():
     return {"message": "Food Ordering API is running"}
