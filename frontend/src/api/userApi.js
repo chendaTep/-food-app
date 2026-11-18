@@ -17,3 +17,14 @@ export function changePassword(data) {
     body: JSON.stringify(data),
   });
 }
+
+export function getExtra() {
+  return apiFetch("/users/me/extra");
+}
+
+export function updateExtra(data) {
+  return apiFetch("/users/me/extra", {
+    method: "PUT",
+    body: JSON.stringify(data),
+  });
+}

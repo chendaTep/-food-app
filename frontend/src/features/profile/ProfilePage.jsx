@@ -1,14 +1,44 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAuth } from "../../context/AuthContext";
-import { getProfile, updateProfile, changePassword } from "../../api/userApi";
+import {
+  getProfile,
+  updateProfile,
+  changePassword,
+  getExtra,
+  updateExtra,
+} from "../../api/userApi";
 import "./ProfilePage.css";
+
+// crops the picture to a centered square and shrinks it so it stays small
+function resizeImage(file, size = 256) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = size;
+      canvas.height = size;
+      const min = Math.min(img.width, img.height);
+      const sx = (img.width - min) / 2;
+      const sy = (img.height - min) / 2;
+      canvas.getContext("2d").drawImage(img, sx, sy, min, min, 0, 0, size, size);
+      URL.revokeObjectURL(url);
+      resolve(canvas.toDataURL("image/jpeg", 0.8));
+    };
+    img.onerror = () => reject(new Error("Could not read that image."));
+    img.src = url;
+  });
+}
 
 export default function ProfilePage() {
   const { updateUser } = useAuth();
+  const fileRef = useRef(null);
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [role, setRole] = useState("");
+  const [favoritePlace, setFavoritePlace] = useState("");
+  const [avatar, setAvatar] = useState(null);
   const [profileMsg, setProfileMsg] = useState({ type: "", text: "" });
 
   const [currentPassword, setCurrentPassword] = useState("");
@@ -18,17 +48,33 @@ export default function ProfilePage() {
 
   const [loading, setLoading] = useState(true);
 
-  // load the profile when the page opens
   useEffect(() => {
-    getProfile()
-      .then((data) => {
+    Promise.all([getProfile(), getExtra()])
+      .then(([data, extra]) => {
         setName(data.name);
         setEmail(data.email);
         setRole(data.role);
+        setFavoritePlace(extra.favorite_place || "");
+        setAvatar(extra.avatar || null);
       })
       .catch((err) => setProfileMsg({ type: "error", text: err.message }))
       .finally(() => setLoading(false));
   }, []);
+
+  async function handlePickPicture(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setProfileMsg({ type: "error", text: "Please choose an image file." });
+      return;
+    }
+    try {
+      setAvatar(await resizeImage(file));
+      setProfileMsg({ type: "success", text: "Picture selected. Click Save changes to keep it." });
+    } catch (err) {
+      setProfileMsg({ type: "error", text: err.message });
+    }
+  }
 
   async function handleProfileSubmit(e) {
     e.preventDefault();
@@ -41,7 +87,11 @@ export default function ProfilePage() {
 
     try {
       const data = await updateProfile({ name: name.trim(), email: email.trim() });
-      updateUser?.(data); // keeps the rest of the site in sync
+      await updateExtra({
+        favorite_place: favoritePlace.trim() || null,
+        avatar,
+      });
+      updateUser?.(data);
       setProfileMsg({ type: "success", text: "Profile updated!" });
     } catch (err) {
       setProfileMsg({ type: "error", text: err.message });
@@ -81,53 +131,102 @@ export default function ProfilePage() {
     <div className="profile-page">
       <h1>My Profile</h1>
 
-      <form className="profile-card" onSubmit={handleProfileSubmit}>
-        <h2>Account details</h2>
+      <div className="profile-layout">
+        {/* LEFT: big picture */}
+        <aside className="profile-side">
+          <div className="profile-avatar">
+            {avatar ? (
+              <img src={avatar} alt="Profile" />
+            ) : (
+              <span>{name ? name[0].toUpperCase() : "?"}</span>
+            )}
+          </div>
+          <button
+            type="button"
+            className="profile-secondary-btn"
+            onClick={() => fileRef.current?.click()}
+          >
+            Change picture
+          </button>
+          {avatar && (
+            <button
+              type="button"
+              className="profile-link-btn"
+              onClick={() => setAvatar(null)}
+            >
+              Remove picture
+            </button>
+          )}
+          <input
+            ref={fileRef}
+            type="file"
+            accept="image/*"
+            onChange={handlePickPicture}
+            hidden
+          />
+          <h2 className="profile-side-name">{name}</h2>
+          <p className="profile-side-role">{role}</p>
+        </aside>
 
-        <label>Name</label>
-        <input value={name} onChange={(e) => setName(e.target.value)} />
+        {/* RIGHT: forms */}
+        <div className="profile-main">
+          <form className="profile-card" onSubmit={handleProfileSubmit}>
+            <h2>Account details</h2>
 
-        <label>Email</label>
-        <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+            <label>Name</label>
+            <input value={name} onChange={(e) => setName(e.target.value)} />
 
-        <label>Role</label>
-        <input value={role} disabled />
+            <label>Email</label>
+            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
 
-        {profileMsg.text && (
-          <p className={`profile-msg ${profileMsg.type}`}>{profileMsg.text}</p>
-        )}
-        <button type="submit">Save changes</button>
-      </form>
+            <label>Favorite place</label>
+            <input
+              value={favoritePlace}
+              onChange={(e) => setFavoritePlace(e.target.value)}
+              placeholder="e.g. your favorite restaurant or food spot"
+              maxLength={150}
+            />
 
-      <form className="profile-card" onSubmit={handlePasswordSubmit}>
-        <h2>Change password</h2>
+            <label>Role</label>
+            <input value={role} disabled />
 
-        <label>Current password</label>
-        <input
-          type="password"
-          value={currentPassword}
-          onChange={(e) => setCurrentPassword(e.target.value)}
-        />
+            {profileMsg.text && (
+              <p className={`profile-msg ${profileMsg.type}`}>{profileMsg.text}</p>
+            )}
+            <button type="submit">Save changes</button>
+          </form>
 
-        <label>New password</label>
-        <input
-          type="password"
-          value={newPassword}
-          onChange={(e) => setNewPassword(e.target.value)}
-        />
+          <form className="profile-card" onSubmit={handlePasswordSubmit}>
+            <h2>Change password</h2>
 
-        <label>Confirm new password</label>
-        <input
-          type="password"
-          value={confirmPassword}
-          onChange={(e) => setConfirmPassword(e.target.value)}
-        />
+            <label>Current password</label>
+            <input
+              type="password"
+              value={currentPassword}
+              onChange={(e) => setCurrentPassword(e.target.value)}
+            />
 
-        {passwordMsg.text && (
-          <p className={`profile-msg ${passwordMsg.type}`}>{passwordMsg.text}</p>
-        )}
-        <button type="submit">Update password</button>
-      </form>
+            <label>New password</label>
+            <input
+              type="password"
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+            />
+
+            <label>Confirm new password</label>
+            <input
+              type="password"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+            />
+
+            {passwordMsg.text && (
+              <p className={`profile-msg ${passwordMsg.type}`}>{passwordMsg.text}</p>
+            )}
+            <button type="submit">Update password</button>
+          </form>
+        </div>
+      </div>
     </div>
   );
 }

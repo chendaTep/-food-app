@@ -1,4 +1,5 @@
 from pydantic import BaseModel, Field
+from typing import Optional
 
 class UserResponse(BaseModel): 
     id: int 
@@ -22,3 +23,7 @@ class ProfileUpdate(BaseModel):
 class PasswordChange(BaseModel):
     current_password: str
     new_password: str = Field(min_length=6)
+
+class ExtraProfile(BaseModel):
+    favorite_place: Optional[str] = Field(default=None, max_length=150)
+    avatar: Optional[str] = Field(default=None, max_length=60000)
