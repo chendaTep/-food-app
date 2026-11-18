@@ -1,7 +1,7 @@
 from datetime import datetime
 from decimal import Decimal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, AliasPath
 
 
 # 1. Information for one food item
@@ -19,6 +19,9 @@ class OrderCreate(BaseModel):
 class OrderItemResponse(BaseModel):
     id: int
     menu_item_id: int
+    menu_item_name: str = Field(
+        validation_alias=AliasPath("menu_item", "name")
+    )
     quantity: int
     price: Decimal
 
