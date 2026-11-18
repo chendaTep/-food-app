@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { searchRestaurants } from "./searchApi";
+import { searchRestaurants } from "../../api/searchApi";
 
 export default function SearchPage() {
   const [q, setQ] = useState("");
