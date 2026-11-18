@@ -8,8 +8,15 @@ import Layout from "./components/Layout";
 import HomePage from "./features/home/HomePage";
 import LoginPage from "./features/auth/LoginPage";
 import RegisterPage from "./features/auth/RegisterPage";
+import ProfilePage from "./features/profile/ProfilePage";
 
-// Order Management pages
+// Restaurant Management
+import RestaurantManagePage from "./features/restaurants/RestaurantManagePage";
+
+// Search
+import SearchPage from "./features/search/SearchPage";
+
+// Order Management
 import CreateOrder from "./features/orders/CreateOrder";
 import MyOrders from "./features/orders/MyOrders";
 import OrderDetails from "./features/orders/OrderDetails";
@@ -46,12 +53,26 @@ export default function App() {
       >
         <Route path="/" element={<HomePage />} />
 
+        {/* Profile */}
+        <Route path="/profile" element={<ProfilePage />} />
+
+        {/* Search */}
+        <Route path="/search" element={<SearchPage />} />
+
+        {/* Restaurant Management */}
+        <Route
+          path="/manage-restaurants"
+          element={
+            <ProtectedRoute roles={["owner", "admin"]}>
+              <RestaurantManagePage />
+            </ProtectedRoute>
+          }
+        />
+
         {/* Order Management */}
         <Route path="/orders" element={<MyOrders />} />
         <Route path="/orders/create" element={<CreateOrder />} />
         <Route path="/orders/:orderId" element={<OrderDetails />} />
-
-        {/* Teammates add their pages here */}
       </Route>
     </Routes>
   );
