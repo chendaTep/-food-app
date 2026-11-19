@@ -1,6 +1,5 @@
-
 from decimal import Decimal
-from pydantic import BaseModel, ConfigDict,Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class MenuItemResponse(BaseModel):
@@ -13,7 +12,6 @@ class MenuItemResponse(BaseModel):
     is_available: bool
 
     model_config = ConfigDict(from_attributes=True)
-  
 
 
 class MenuItemCreate(BaseModel):
