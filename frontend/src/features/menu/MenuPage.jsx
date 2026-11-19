@@ -1,6 +1,36 @@
 import { useEffect, useState } from "react";
 import { apiFetch } from "../../api/client";
 
+function MenuCard({ item }) {
+  const [imageFailed, setImageFailed] = useState(false);
+  const showImage = item.image_url && !imageFailed;
+
+  return (
+    <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-xl shadow-stone-200/60">
+      {showImage ? (
+        <img
+          src={item.image_url}
+          alt={item.name}
+          onError={() => setImageFailed(true)}
+          className="h-44 w-full object-cover"
+        />
+      ) : (
+        <div className="flex h-44 w-full items-center justify-center bg-page text-sm text-muted">
+          No image
+        </div>
+      )}
+
+      <div className="p-6">
+        <h2 className="text-lg font-semibold text-ink">{item.name}</h2>
+        <p className="mt-1 text-sm text-muted">{item.description}</p>
+        <p className="mt-4 font-bold text-brand">
+          ${Number(item.price).toFixed(2)}
+        </p>
+      </div>
+    </div>
+  );
+}
+
 export default function MenuPage() {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -20,7 +50,12 @@ export default function MenuPage() {
     loadMenu();
   }, []);
 
-  if (loading) return <p className="p-6 text-muted">Loading...</p>;
+  if (loading)
+    return (
+      <div className="flex min-h-screen items-center justify-center">
+        <p className="p-6 text-muted">Loading...</p>
+      </div>
+    );
   if (error) return <p className="p-6 text-bad">{error}</p>;
   if (items.length === 0) {
     return <p className="p-6 text-muted">No menu items yet.</p>;
@@ -32,15 +67,7 @@ export default function MenuPage() {
 
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((item) => (
-          <div
-            key={item.id}
-            className="rounded-2xl border border-line bg-surface p-6 shadow-xl shadow-stone-200/60"
-          >
-            <h2 className="text-lg font-semibold text-ink">{item.name}</h2>
-            <p className="mt-1 text-sm text-muted">{item.description}</p>
-            <p className="mt-2 text-xs uppercase tracking-wide text-muted">{item.category}</p>
-            <p className="mt-4 font-bold text-brand">${item.price}</p>
-          </div>
+          <MenuCard key={item.id} item={item} />
         ))}
       </div>
     </div>
