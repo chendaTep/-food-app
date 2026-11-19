@@ -1,5 +1,3 @@
-
-
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { apiFetch } from "../../api/client";
@@ -54,6 +52,7 @@ export default function MyOrders() {
           <h2 className="font-semibold text-lg">
             No orders yet
           </h2>
+
           <p className="text-gray-500 mt-2">
             Your orders will appear here.
           </p>
@@ -70,7 +69,13 @@ export default function MyOrders() {
                   Order #{order.id}
                 </h2>
 
-                <span className="bg-orange-100 text-orange-700 px-3 py-1 rounded-full">
+                <span
+                  className={`px-3 py-1 rounded-full uppercase ${
+                    order.status === "paid"
+                      ? "bg-green-100 text-green-700"
+                      : "bg-orange-100 text-orange-700"
+                  }`}
+                >
                   {order.status}
                 </span>
               </div>

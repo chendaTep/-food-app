@@ -14,6 +14,9 @@ import MenuPage from "./features/menu/MenuPage";
 
 // Restaurant Management
 import RestaurantManagePage from "./features/restaurants/RestaurantManagePage";
+import RestaurantPage from "./features/restaurants/RestaurantPage";
+// Cart Management 
+import CartPage from "./features/cart/CartPage";
 
 // Search
 import SearchPage from "./features/search/SearchPage";
@@ -54,6 +57,8 @@ export default function App() {
         }
       >
         <Route path="/" element={<HomePage />} />
+        {/* One restaurant (customer view) */}
+        <Route path="/restaurants/:id" element={<RestaurantPage />} />
 
         {/* Menu */}
         <Route path="/menu" element={<MenuPage />} />
@@ -63,6 +68,8 @@ export default function App() {
 
         {/* Search */}
         <Route path="/search" element={<SearchPage />} />
+        {/* Cart */}
+        <Route path="/cart" element={<CartPage />} />
 
         {/* Restaurant Management */}
         <Route
