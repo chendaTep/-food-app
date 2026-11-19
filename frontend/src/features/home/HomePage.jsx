@@ -59,7 +59,7 @@ export default function HomePage() {
           <Link
             key={r.id}
             to={`/restaurants/${r.id}`}
-            className="overflow-hidden rounded-2xl border border-line bg-surface shadow-xl shadow-stone-200/60 transition hover:border-brand"
+            className="overflow-hidden rounded-2xl border border-line bg-surface shadow-xl shadow-stone-200/60 transition duration-300 hover:-translate-y-1 hover:border-brand hover:shadow-2xl"
           >
             {/* Picture, or a placeholder if the restaurant has none */}
             {r.image_url ? (
