@@ -1,3 +1,4 @@
+
 from typing import List
 
 from fastapi import APIRouter, Depends
@@ -17,17 +18,29 @@ def search_restaurants(
     address: str = "",
     db: Session = Depends(get_db),
 ):
-    query = db.query(Restaurant)
+    # Start with active restaurants only
+    query = db.query(Restaurant).filter(
+        Restaurant.is_active.is_(True)
+    )
 
-    if q:
+    # Search by partial restaurant name or description
+    if q.strip():
+        keyword = q.strip()
+
         query = query.filter(
             or_(
-                Restaurant.name.ilike(f"%{q}%"),
-                Restaurant.description.ilike(f"%{q}%"),
+                Restaurant.name.ilike(f"%{keyword}%"),
+                Restaurant.description.ilike(f"%{keyword}%"),
             )
         )
 
-    if address:
-        query = query.filter(Restaurant.address.ilike(f"%{address}%"))
+    # Search by partial address
+    if address.strip():
+        location = address.strip()
 
-    return query.all()
+        query = query.filter(
+            Restaurant.address.ilike(f"%{location}%")
+        )
+
+    # Sort restaurant names alphabetically
+    return query.order_by(Restaurant.name.asc()).all()
