@@ -118,12 +118,13 @@ export default function OrderDetails() {
                                 </h2>
                             </div>
 
-                            <span className={`px-4 py-2 rounded-full text-sm font-semibold ${
-                                order.status === "paid"
-                                    ? "bg-green-100 text-green-700"
-                                    : "bg-orange-100 text-orange-700"
-                            }`}>
-                                {order.status.toUpperCase()}
+                            <span
+                                className={`px-4 py-2 rounded-full text-sm font-semibold uppercase ${order.status === "paid"
+                                        ? "bg-green-100 text-green-700"
+                                        : "bg-orange-100 text-orange-700"
+                                    }`}
+                            >
+                                {order.status}
                             </span>
                         </div>
 

@@ -15,6 +15,7 @@ export default function RestaurantManagePage() {
   const [description, setDescription] = useState("");
   const [address, setAddress] = useState("");
   const [phone, setPhone] = useState("");
+  const [imageUrl, setImageUrl] = useState("");
 
   // 1. Fetch existing restaurants from backend
   const fetchRestaurants = async () => {
@@ -47,6 +48,7 @@ export default function RestaurantManagePage() {
           description,
           address,
           phone,
+          image_url: imageUrl || null, // empty box -> no picture
         }),
       });
 
@@ -56,7 +58,8 @@ export default function RestaurantManagePage() {
       setDescription("");
       setAddress("");
       setPhone("");
-      
+      setImageUrl("");
+
       // Refresh the list
       fetchRestaurants();
     } catch (err) {
@@ -137,6 +140,17 @@ export default function RestaurantManagePage() {
             />
           </div>
 
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Image URL</label>
+            <input
+              type="text"
+              placeholder="https://example.com/photo.jpg"
+              value={imageUrl}
+              onChange={(e) => setImageUrl(e.target.value)}
+              className="w-full px-4 py-2 rounded-xl border border-gray-300 bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-orange-500"
+            />
+          </div>
+
           <Button type="submit" variant="primary">
             Create Restaurant
           </Button>
@@ -154,6 +168,13 @@ export default function RestaurantManagePage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {restaurants.map((r) => (
               <div key={r.id} className="p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                {r.image_url && (
+                  <img
+                    src={r.image_url}
+                    alt={r.name}
+                    className="mb-3 h-32 w-full rounded-xl object-cover"
+                  />
+                )}
                 <h3 className="font-bold text-lg text-gray-900">{r.name}</h3>
                 <p className="text-sm text-gray-600 mb-2">{r.description || "No description"}</p>
                 <p className="text-xs text-gray-500">📍 {r.address}</p>
