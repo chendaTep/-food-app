@@ -8,3 +8,4 @@ from app.models.order import Order
 from app.models.order_item import OrderItem
 from app.models.payment import Payment 
 from app.models.profile import UserProfile
+from app.models.owner_application import OwnerApplication
