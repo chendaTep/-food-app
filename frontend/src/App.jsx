@@ -1,24 +1,83 @@
 import { Routes, Route } from "react-router-dom";
+
 import ProtectedRoute from "./components/ProtectedRoute";
 import PublicRoute from "./components/PublicRoute";
 import Layout from "./components/Layout";
+
 import HomePage from "./features/home/HomePage";
 import LoginPage from "./features/auth/LoginPage";
 import RegisterPage from "./features/auth/RegisterPage";
+import ProfilePage from "./features/profile/ProfilePage";
+
+// Menu
 import MenuPage from "./features/menu/MenuPage";
+
+// Restaurant Management
+import RestaurantManagePage from "./features/restaurants/RestaurantManagePage";
+
+// Search
+import SearchPage from "./features/search/SearchPage";
+
+// Order Management
+import CreateOrder from "./features/orders/CreateOrder";
+import MyOrders from "./features/orders/MyOrders";
+import OrderDetails from "./features/orders/OrderDetails";
 
 export default function App() {
   return (
     <Routes>
       {/* Pages without the navbar */}
-      <Route path="/login" element={<PublicRoute><LoginPage /></PublicRoute>} />
-      <Route path="/register" element={<PublicRoute><RegisterPage /></PublicRoute>} />
+      <Route
+        path="/login"
+        element={
+          <PublicRoute>
+            <LoginPage />
+          </PublicRoute>
+        }
+      />
 
-      {/* Pages that need login, all inside the Layout */}
-      <Route element={<ProtectedRoute><Layout /></ProtectedRoute>}>
+      <Route
+        path="/register"
+        element={
+          <PublicRoute>
+            <RegisterPage />
+          </PublicRoute>
+        }
+      />
+
+      {/* Pages that need login, inside Layout */}
+      <Route
+        element={
+          <ProtectedRoute>
+            <Layout />
+          </ProtectedRoute>
+        }
+      >
         <Route path="/" element={<HomePage />} />
 
+        {/* Menu */}
         <Route path="/menu" element={<MenuPage />} />
+
+        {/* Profile */}
+        <Route path="/profile" element={<ProfilePage />} />
+
+        {/* Search */}
+        <Route path="/search" element={<SearchPage />} />
+
+        {/* Restaurant Management */}
+        <Route
+          path="/manage-restaurants"
+          element={
+            <ProtectedRoute roles={["owner", "admin"]}>
+              <RestaurantManagePage />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Order Management */}
+        <Route path="/orders" element={<MyOrders />} />
+        <Route path="/orders/create" element={<CreateOrder />} />
+        <Route path="/orders/:orderId" element={<OrderDetails />} />
       </Route>
     </Routes>
   );
