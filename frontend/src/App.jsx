@@ -1,4 +1,3 @@
-
 import { Routes, Route } from "react-router-dom";
 
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -9,6 +8,9 @@ import HomePage from "./features/home/HomePage";
 import LoginPage from "./features/auth/LoginPage";
 import RegisterPage from "./features/auth/RegisterPage";
 import ProfilePage from "./features/profile/ProfilePage";
+
+// Menu
+import MenuPage from "./features/menu/MenuPage";
 
 // Restaurant Management
 import RestaurantManagePage from "./features/restaurants/RestaurantManagePage";
@@ -52,6 +54,9 @@ export default function App() {
         }
       >
         <Route path="/" element={<HomePage />} />
+
+        {/* Menu */}
+        <Route path="/menu" element={<MenuPage />} />
 
         {/* Profile */}
         <Route path="/profile" element={<ProfilePage />} />
