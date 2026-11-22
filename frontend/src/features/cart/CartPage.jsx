@@ -1,10 +1,33 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { apiFetch } from "../../api/client";
-import { useCart } from "./CartContext";
+import { useCart } from "../../context/CartContext";
+
+// Small food picture. If there is no image_url (or the file is missing),
+// it falls back to the first letter of the item name.
+function FoodThumb({ src, name }) {
+  const [failed, setFailed] = useState(false);
+
+  if (!src || failed) {
+    return (
+      <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-xl font-bold text-brand">
+        {name.charAt(0).toUpperCase()}
+      </div>
+    );
+  }
+
+  return (
+    <img
+      src={src}
+      alt={name}
+      onError={() => setFailed(true)}
+      className="h-16 w-16 shrink-0 rounded-xl object-cover"
+    />
+  );
+}
 
 export default function CartPage() {
-  const { items, restaurantId, changeQuantity, removeItem, clearCart, total } = useCart();
+  const { items, restaurantId, restaurantName, changeQuantity, removeItem, clearCart, total } = useCart();
   const navigate = useNavigate();
   const [address, setAddress] = useState("");
   const [paymentMethod, setPaymentMethod] = useState("cash"); // "cash" | "card"
@@ -67,20 +90,32 @@ export default function CartPage() {
 
   return (
     <div className="max-w-2xl">
-      <h1 className="text-3xl font-bold text-ink">Your cart</h1>
+      {/* Back to the restaurant this cart belongs to.
+          Change the path if your restaurant route is different. */}
+      <Link
+        to={`/restaurants/${restaurantId}`}
+        className="inline-block text-brand hover:text-brand-hover"
+      >
+        ← Back to {restaurantName || "restaurant"}
+      </Link>
 
-      <div className="mt-6 space-y-3">
+      <h1 className="mt-2 text-3xl font-bold text-ink">Your cart</h1>
+
+      <div className="mt-6 space-y-3 w-full">
         {items.map((item) => (
           <div
             key={item.menu_item_id}
-            className="flex items-center justify-between rounded-2xl border border-line bg-surface p-4"
+            className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-4"
           >
-            <div>
-              <h3 className="font-semibold text-ink">{item.name}</h3>
-              <p className="text-muted">${item.price.toFixed(2)} each</p>
+            <div className="flex min-w-0 items-center gap-3">
+              <FoodThumb src={item.image_url} name={item.name} />
+              <div className="min-w-0">
+                <h3 className="truncate font-semibold text-ink">{item.name}</h3>
+                <p className="text-muted">${item.price.toFixed(2)} each</p>
+              </div>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex shrink-0 items-center gap-3">
               <button
                 onClick={() => changeQuantity(item.menu_item_id, item.quantity - 1)}
                 className="h-8 w-8 rounded-lg border border-line"

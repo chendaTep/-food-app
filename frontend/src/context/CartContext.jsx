@@ -4,9 +4,11 @@ const CartContext = createContext(null);
 
 export function CartProvider({ children }) {
   const [restaurantId, setRestaurantId] = useState(null);
-  const [items, setItems] = useState([]); // { menu_item_id, name, price, quantity }
+  const [restaurantName, setRestaurantName] = useState(""); // used for the "Back to ..." link
+  const [items, setItems] = useState([]); // { menu_item_id, name, price, image_url, quantity }
 
-  function addItem(menuItem, fromRestaurantId) {
+  // fromRestaurantName is optional, so old calls addItem(item, id) still work
+  function addItem(menuItem, fromRestaurantId, fromRestaurantName = "") {
     // one order = one restaurant, so ask before mixing
     if (restaurantId && restaurantId !== fromRestaurantId && items.length > 0) {
       const ok = window.confirm(
@@ -16,6 +18,7 @@ export function CartProvider({ children }) {
       setItems([]);
     }
     setRestaurantId(fromRestaurantId);
+    if (fromRestaurantName) setRestaurantName(fromRestaurantName);
 
     setItems((prev) => {
       const found = prev.find((i) => i.menu_item_id === menuItem.id);
@@ -30,6 +33,7 @@ export function CartProvider({ children }) {
           menu_item_id: menuItem.id,
           name: menuItem.name,
           price: Number(menuItem.price),
+          image_url: menuItem.image_url, // <- new: so the cart can show the picture
           quantity: 1,
         },
       ];
@@ -46,7 +50,10 @@ export function CartProvider({ children }) {
   function removeItem(menuItemId) {
     setItems((prev) => {
       const next = prev.filter((i) => i.menu_item_id !== menuItemId);
-      if (next.length === 0) setRestaurantId(null);
+      if (next.length === 0) {
+        setRestaurantId(null);
+        setRestaurantName("");
+      }
       return next;
     });
   }
@@ -54,6 +61,7 @@ export function CartProvider({ children }) {
   function clearCart() {
     setItems([]);
     setRestaurantId(null);
+    setRestaurantName("");
   }
 
   const total = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
@@ -61,7 +69,17 @@ export function CartProvider({ children }) {
 
   return (
     <CartContext.Provider
-      value={{ restaurantId, items, addItem, changeQuantity, removeItem, clearCart, total, count }}
+      value={{
+        restaurantId,
+        restaurantName,
+        items,
+        addItem,
+        changeQuantity,
+        removeItem,
+        clearCart,
+        total,
+        count,
+      }}
     >
       {children}
     </CartContext.Provider>

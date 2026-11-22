@@ -1,21 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import { useCart } from "../features/cart/CartContext";
+import { useCart } from "../context/CartContext";
 import ConfirmModal from "./ConfirmModal";
-
-// Teammates: add your page here.
-// "roles" says who sees the link.
-const links = [
-  { to: "/", label: "Home", roles: ["customer", "owner", "admin"] },
-  { to: "/menu", label: "Menu", roles: ["customer", "owner", "admin"] },
-];
 
 export default function Navbar() {
   const { user, logout } = useAuth();
   const { count } = useCart();
-
-  const visibleLinks = links.filter((l) => l.roles.includes(user.role));
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -46,12 +37,6 @@ export default function Navbar() {
     };
   }, []);
 
-  const linkClass = ({ isActive }) =>
-    `rounded-lg px-3 py-2 text-sm font-medium transition ${isActive
-      ? "bg-brand/10 text-brand"
-      : "text-muted hover:text-ink"
-    }`;
-
   const itemClass =
     "block w-full px-4 py-2 text-left text-sm text-ink hover:bg-brand/10";
 
@@ -59,8 +44,7 @@ export default function Navbar() {
     <>
       <header className="sticky top-0 z-10 border-b border-line bg-surface/90 backdrop-blur">
         <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
-
-          {/* Logo */}
+          {/* Logo (click = go Home) */}
           <Link
             to="/"
             className="text-2xl font-extrabold tracking-tight text-brand"
@@ -68,23 +52,8 @@ export default function Navbar() {
             Munch
           </Link>
 
-          {/* Main navigation */}
-          <div className="flex items-center gap-1">
-            {visibleLinks.map((l) => (
-              <NavLink
-                key={l.to}
-                to={l.to}
-                end={l.to === "/"}
-                className={linkClass}
-              >
-                {l.label}
-              </NavLink>
-            ))}
-          </div>
-
           {/* Right side: Profile → Cart */}
           <div className="flex items-center gap-2">
-
             {/* Profile dropdown */}
             <div className="relative" ref={menuRef}>
               <button
@@ -93,35 +62,25 @@ export default function Navbar() {
                 aria-expanded={menuOpen}
                 className="flex items-center gap-3 rounded-lg px-2 py-1 transition hover:bg-brand/10"
               >
-                {/* Avatar */}
                 <div className="flex h-9 w-9 items-center justify-center rounded-full bg-brand font-bold text-white">
                   {user.name?.charAt(0).toUpperCase()}
                 </div>
 
-                {/* Name + role */}
                 <div className="hidden text-left sm:block">
                   <p className="text-sm font-medium leading-tight">
                     {user.name}
                   </p>
-
-                  <p className="text-xs capitalize text-muted">
-                    {user.role}
-                  </p>
+                  <p className="text-xs capitalize text-muted">{user.role}</p>
                 </div>
 
-                {/* Arrow */}
-                <span className="text-xs text-muted">
-                  ▾
-                </span>
+                <span className="text-xs text-muted">▾</span>
               </button>
 
-              {/* Dropdown */}
               {menuOpen && (
                 <div
                   role="menu"
                   className="absolute right-0 mt-2 w-48 overflow-hidden rounded-xl border border-line bg-surface py-1 shadow-xl"
                 >
-                  {/* Profile */}
                   <Link
                     to="/profile"
                     className={itemClass}
@@ -130,7 +89,6 @@ export default function Navbar() {
                     Profile
                   </Link>
 
-                  {/* Orders */}
                   <Link
                     to="/orders"
                     className={itemClass}
@@ -139,7 +97,6 @@ export default function Navbar() {
                     My Orders
                   </Link>
 
-                  {/* Restaurant management */}
                   {(user.role === "owner" || user.role === "admin") && (
                     <Link
                       to="/manage-restaurants"
@@ -150,10 +107,8 @@ export default function Navbar() {
                     </Link>
                   )}
 
-                  {/* Divider */}
                   <div className="my-1 border-t border-line" />
 
-                  {/* Logout */}
                   <button
                     className={`${itemClass} text-bad`}
                     onClick={() => {
@@ -172,9 +127,10 @@ export default function Navbar() {
               to="/cart"
               aria-label="Cart"
               className={({ isActive }) =>
-                `relative rounded-lg p-2 transition ${isActive
-                  ? "bg-brand/10 text-brand"
-                  : "text-muted hover:text-ink"
+                `relative rounded-lg p-2 transition ${
+                  isActive
+                    ? "bg-brand/10 text-brand"
+                    : "text-muted hover:text-ink"
                 }`
               }
             >
@@ -193,7 +149,6 @@ export default function Navbar() {
                 <path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6" />
               </svg>
 
-              {/* Cart count */}
               {count > 0 && (
                 <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1 text-xs font-bold text-white">
                   {count}
@@ -204,7 +159,6 @@ export default function Navbar() {
         </nav>
       </header>
 
-      {/* Logout confirmation modal */}
       <ConfirmModal
         open={confirmOpen}
         title="Log out?"

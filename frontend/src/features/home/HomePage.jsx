@@ -31,13 +31,37 @@ export default function HomePage() {
   const [restaurants, setRestaurants] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [query, setQuery] = useState("");
 
   useEffect(() => {
-    apiFetch("/restaurants/")
-      .then(setRestaurants)
-      .catch((err) => setError(err.message))
-      .finally(() => setLoading(false));
-  }, []);
+    // Ignore the response if the user typed again before it came back
+    let cancelled = false;
+
+    // Wait 300ms after typing stops so we don't call the API on every key
+    const timer = setTimeout(() => {
+      setLoading(true);
+      setError("");
+
+      const params = new URLSearchParams();
+      if (query.trim()) params.set("q", query.trim());
+
+      apiFetch(`/search?${params.toString()}`)
+        .then((data) => {
+          if (!cancelled) setRestaurants(data);
+        })
+        .catch((err) => {
+          if (!cancelled) setError(err.message);
+        })
+        .finally(() => {
+          if (!cancelled) setLoading(false);
+        });
+    }, 300);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [query]);
 
   return (
     <div>
@@ -46,12 +70,53 @@ export default function HomePage() {
       </h1>
       <p className="mt-2 text-muted">{message}</p>
 
+      {/* Big search bar */}
+      <div className="relative mt-6">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="pointer-events-none absolute left-5 top-1/2 h-5 w-5 -translate-y-1/2 text-muted"
+        >
+          <circle cx="11" cy="11" r="8" />
+          <path d="m21 21-4.3-4.3" />
+        </svg>
+
+        <input
+          type="text"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search restaurants or food..."
+          className="w-full rounded-2xl border border-line bg-surface py-4 pl-14 pr-12 text-lg text-ink shadow-lg shadow-stone-200/60 outline-none transition placeholder:text-muted focus:border-brand focus:shadow-xl"
+        />
+
+        {/* Clear button */}
+        {query && (
+          <button
+            type="button"
+            onClick={() => setQuery("")}
+            aria-label="Clear search"
+            className="absolute right-4 top-1/2 -translate-y-1/2 rounded-full px-2 py-1 text-muted transition hover:text-ink"
+          >
+            ✕
+          </button>
+        )}
+      </div>
+
       {loading && <p className="mt-8 text-muted">Loading restaurants...</p>}
 
       {error && <p className="mt-8 text-bad">{error}</p>}
 
       {!loading && !error && restaurants.length === 0 && (
-        <p className="mt-8 text-muted">No restaurants yet.</p>
+        <p className="mt-8 text-muted">
+          {query.trim()
+            ? `No restaurants match "${query.trim()}".`
+            : "No restaurants yet."}
+        </p>
       )}
 
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -61,7 +126,6 @@ export default function HomePage() {
             to={`/restaurants/${r.id}`}
             className="overflow-hidden rounded-2xl border border-line bg-surface shadow-xl shadow-stone-200/60 transition duration-300 hover:-translate-y-1 hover:border-brand hover:shadow-2xl"
           >
-            {/* Picture, or a placeholder if the restaurant has none */}
             {r.image_url ? (
               <img
                 src={r.image_url}
