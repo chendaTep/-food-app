@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
+import { apiFetch } from "../api/client";
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
 import ConfirmModal from "./ConfirmModal";
@@ -7,11 +8,15 @@ import ConfirmModal from "./ConfirmModal";
 export default function Navbar() {
   const { user, logout } = useAuth();
   const { count } = useCart();
+  const location = useLocation();
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [newOrders, setNewOrders] = useState(0); // orders waiting for the owner
 
   const menuRef = useRef(null);
+
+  const isOwner = user.role === "owner" || user.role === "admin";
 
   // Close the dropdown when clicking outside or pressing Escape
   useEffect(() => {
@@ -36,6 +41,36 @@ export default function Navbar() {
       document.removeEventListener("keydown", handleKey);
     };
   }, []);
+
+  // Owner badge: count orders that are still "pending" (not started yet).
+  // Refreshes on page change, every 20 seconds, and when the owner page
+  // moves an order forward.
+  useEffect(() => {
+    if (!isOwner) return;
+
+    let cancelled = false;
+
+    async function loadCount() {
+      try {
+        const orders = await apiFetch("/owner/orders");
+        if (!cancelled) {
+          setNewOrders(orders.filter((o) => o.status === "pending").length);
+        }
+      } catch {
+        // the badge is optional, ignore errors
+      }
+    }
+
+    loadCount();
+    const timer = setInterval(loadCount, 20000);
+    window.addEventListener("owner-orders-changed", loadCount);
+
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+      window.removeEventListener("owner-orders-changed", loadCount);
+    };
+  }, [isOwner, location.pathname]);
 
   const itemClass =
     "block w-full px-4 py-2 text-left text-sm text-ink hover:bg-brand/10";
@@ -62,8 +97,17 @@ export default function Navbar() {
                 aria-expanded={menuOpen}
                 className="flex items-center gap-3 rounded-lg px-2 py-1 transition hover:bg-brand/10"
               >
-                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-brand font-bold text-white">
-                  {user.name?.charAt(0).toUpperCase()}
+                <div className="relative">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-brand font-bold text-white">
+                    {user.name?.charAt(0).toUpperCase()}
+                  </div>
+
+                  {/* New orders badge on the avatar */}
+                  {isOwner && newOrders > 0 && (
+                    <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-bad px-1 text-xs font-bold text-white">
+                      {newOrders}
+                    </span>
+                  )}
                 </div>
 
                 <div className="hidden text-left sm:block">
@@ -79,7 +123,7 @@ export default function Navbar() {
               {menuOpen && (
                 <div
                   role="menu"
-                  className="absolute right-0 mt-2 w-48 overflow-hidden rounded-xl border border-line bg-surface py-1 shadow-xl"
+                  className="absolute right-0 mt-2 w-56 overflow-hidden rounded-xl border border-line bg-surface py-1 shadow-xl"
                 >
                   <Link
                     to="/profile"
@@ -97,14 +141,29 @@ export default function Navbar() {
                     My Orders
                   </Link>
 
-                  {(user.role === "owner" || user.role === "admin") && (
-                    <Link
-                      to="/manage-restaurants"
-                      className={itemClass}
-                      onClick={() => setMenuOpen(false)}
-                    >
-                      Manage Restaurants
-                    </Link>
+                  {isOwner && (
+                    <>
+                      <Link
+                        to="/owner"
+                        className={`${itemClass} flex items-center justify-between`}
+                        onClick={() => setMenuOpen(false)}
+                      >
+                        <span>Incoming Orders</span>
+                        {newOrders > 0 && (
+                          <span className="rounded-full bg-bad px-2 py-0.5 text-xs font-bold text-white">
+                            {newOrders}
+                          </span>
+                        )}
+                      </Link>
+
+                      <Link
+                        to="/manage-restaurants"
+                        className={itemClass}
+                        onClick={() => setMenuOpen(false)}
+                      >
+                        Manage Restaurants
+                      </Link>
+                    </>
                   )}
 
                   <div className="my-1 border-t border-line" />
