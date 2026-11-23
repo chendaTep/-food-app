@@ -31,11 +31,9 @@ def make_payment(
         )
 
     # 2. Check payment status
-    if order.status == "paid":
-        raise HTTPException(
-            status_code=400,
-            detail="This order is already paid"
-        )
+    if order.status != "on_the_way":
+      raise HTTPException(status_code=400, detail="You can pay once the order is on the way")
+    
 
     # 3. Check existing payment
     existing_payment = db.query(Payment).filter(
@@ -57,7 +55,7 @@ def make_payment(
     )
 
     # 5. Update order status
-    order.status = "paid"
+    order.status = "delivered"
 
     # 6. Save to database
     db.add(new_payment)

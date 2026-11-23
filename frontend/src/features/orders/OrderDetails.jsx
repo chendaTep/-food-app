@@ -1,17 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { apiFetch } from "../../api/client";
+import { STEPS, StatusBadge, stepIndex } from "./OrderStatus";
 
-// Steps shown in the progress bar. Unknown statuses just hide the bar.
-const STEPS = ["Order placed", "Paid", "Preparing", "Delivered"];
-const STEP_INDEX = {
-    pending: 0,
-    paid: 1,
-    preparing: 2,
-    delivering: 2,
-    delivered: 3,
-    completed: 3,
-};
 
 // Small food picture, falls back to the first letter if there is no image
 function FoodThumb({ src, name }) {
@@ -85,7 +76,7 @@ export default function OrderDetails() {
 
             setOrder((prev) => ({
                 ...prev,
-                status: "paid",
+                status: "delivered",
             }));
 
             setPaymentSuccess(true);
@@ -121,7 +112,7 @@ export default function OrderDetails() {
         );
     }
 
-    const currentStep = STEP_INDEX[order.status];
+    const currentStep = stepIndex(order.status);
     const itemCount = order.items?.reduce((sum, i) => sum + i.quantity, 0) ?? 0;
 
     return (
@@ -184,14 +175,7 @@ export default function OrderDetails() {
                                     )}
                                 </div>
 
-                                <span
-                                    className={`px-4 py-2 rounded-full text-sm font-semibold uppercase ${order.status === "paid"
-                                        ? "bg-green-100 text-green-700"
-                                        : "bg-orange-100 text-orange-700"
-                                        }`}
-                                >
-                                    {order.status}
-                                </span>
+                                <StatusBadge status={order.status} />
                             </div>
 
                             {/* Progress */}
@@ -202,33 +186,33 @@ export default function OrderDetails() {
                                     </div>
                                 </div>
                             ) : (
-                                currentStep !== undefined && (
+                                currentStep >= 0 && (
                                     <div className="py-6 border-b">
                                         <div className="flex items-start">
-                                            {STEPS.map((label, i) => (
+                                            {STEPS.map((step, i) => (
                                                 <div
-                                                    key={label}
+                                                    key={step.key}
                                                     className="flex flex-1 items-start last:flex-none"
                                                 >
                                                     <div className="flex flex-col items-center">
                                                         <div
                                                             className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold ${i <= currentStep
-                                                                ? "bg-orange-500 text-white"
-                                                                : "bg-gray-200 text-gray-400"
+                                                                    ? "bg-orange-500 text-white"
+                                                                    : "bg-gray-200 text-gray-400"
                                                                 }`}
                                                         >
                                                             {i <= currentStep ? "✓" : i + 1}
                                                         </div>
                                                         <span className="mt-2 text-xs text-gray-600 text-center">
-                                                            {label}
+                                                            {step.label}
                                                         </span>
                                                     </div>
 
                                                     {i < STEPS.length - 1 && (
                                                         <div
                                                             className={`mx-2 mt-3.5 h-1 flex-1 rounded ${i < currentStep
-                                                                ? "bg-orange-500"
-                                                                : "bg-gray-200"
+                                                                    ? "bg-orange-500"
+                                                                    : "bg-gray-200"
                                                                 }`}
                                                         />
                                                     )}
@@ -350,8 +334,23 @@ export default function OrderDetails() {
                             </div>
                         </div>
 
-                        {/* Pay button */}
-                        {order.status !== "paid" ? (
+                        {/* Pay button: only when the food is on the way */}
+                        {order.status === "delivered" ? (
+                            <div className="mt-6 bg-green-50 border border-green-200 rounded-xl p-4 text-center">
+
+                                <div className="text-3xl mb-2">
+                                    ✓
+                                </div>
+
+                                <h3 className="font-bold text-green-700">
+                                    Delivered & Paid!
+                                </h3>
+
+                                <p className="text-sm text-green-600 mt-1">
+                                    Enjoy your meal.
+                                </p>
+                            </div>
+                        ) : order.status === "on_the_way" ? (
                             <div className="mt-6">
 
                                 <button
@@ -365,7 +364,7 @@ export default function OrderDetails() {
                                 </button>
 
                                 <p className="text-xs text-gray-400 text-center mt-3">
-                                    This is a simulated payment. No real money is charged.
+                                    Pay when your food arrives. This is a simulated payment.
                                 </p>
 
                                 {paymentError && (
@@ -375,18 +374,13 @@ export default function OrderDetails() {
                                 )}
                             </div>
                         ) : (
-                            <div className="mt-6 bg-green-50 border border-green-200 rounded-xl p-4 text-center">
-
-                                <div className="text-3xl mb-2">
-                                    ✓
-                                </div>
-
-                                <h3 className="font-bold text-green-700">
-                                    Payment Successful!
+                            <div className="mt-6 bg-orange-50 border border-orange-200 rounded-xl p-4 text-center">
+                                <h3 className="font-bold text-orange-700">
+                                    Waiting for your food
                                 </h3>
 
-                                <p className="text-sm text-green-600 mt-1">
-                                    Your order has been paid.
+                                <p className="text-sm text-orange-600 mt-1">
+                                    You can pay once your order is on the way.
                                 </p>
                             </div>
                         )}

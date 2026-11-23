@@ -26,6 +26,9 @@ import CreateOrder from "./features/orders/CreateOrder";
 import MyOrders from "./features/orders/MyOrders";
 import OrderDetails from "./features/orders/OrderDetails";
 
+// Owner: incoming orders + menu
+import OwnerPage from "./features/owner/OwnerPage";
+
 export default function App() {
   return (
     <Routes>
@@ -77,6 +80,16 @@ export default function App() {
           element={
             <ProtectedRoute roles={["owner", "admin"]}>
               <RestaurantManagePage />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Owner: incoming orders + menu */}
+        <Route
+          path="/owner"
+          element={
+            <ProtectedRoute roles={["owner", "admin"]}>
+              <OwnerPage />
             </ProtectedRoute>
           }
         />

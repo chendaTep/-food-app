@@ -38,6 +38,7 @@ IMAGE_OVERRIDES = {
     "Spaghetti Carbonara": "/images/food/spaghetti-carbonara.jpeg",
 }
 
+
 def food_image(name):
     if name in IMAGE_OVERRIDES:
         return IMAGE_OVERRIDES[name]
@@ -197,7 +198,13 @@ def main():
             db.execute(text("SET FOREIGN_KEY_CHECKS=1"))
             db.commit()
 
-        owner = db.query(User).order_by(User.id).first()
+        # prefer an account with the owner/admin role, otherwise the first user
+        owner = (
+            db.query(User)
+            .filter(User.role.in_(["owner", "admin"]))
+            .order_by(User.id)
+            .first()
+        ) or db.query(User).order_by(User.id).first()
         if owner is None:
             print("No user found. Register one account in the app first, then run again.")
             return
@@ -235,7 +242,7 @@ def main():
             print(f"added {name} ({len(items)} items)")
 
         db.commit()
-        print(f"Done. {added} restaurants added, owned by user id {owner.id}.")
+        print(f"Done. {added} restaurants added, owned by user id {owner.id} (role: {owner.role}).")
     finally:
         db.close()
 

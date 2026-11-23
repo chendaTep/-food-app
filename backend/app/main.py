@@ -19,6 +19,7 @@ from app.routers import (
     search,
     users,
     owner_applications,
+    owner
 )
 
 
@@ -91,6 +92,11 @@ app.include_router(
     prefix="/owner-applications",
     tags=["Owner Applications"],
 )
+app.include_router(
+    owner.router, 
+    prefix="/owner", 
+    tags=["owner"]
+    )
 
 
 # Root endpoint
