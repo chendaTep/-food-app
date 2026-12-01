@@ -30,10 +30,12 @@ def make_payment(
             detail="Order not found"
         )
 
-    # 2. Check payment status
-    if order.status != "on_the_way":
-      raise HTTPException(status_code=400, detail="You can pay once the order is on the way")
-    
+    # 2. Check that the order can be paid
+    if order.status != "pending":
+        raise HTTPException(
+            status_code=400,
+            detail="Only pending orders can be paid"
+        )
 
     # 3. Check existing payment
     existing_payment = db.query(Payment).filter(
@@ -54,10 +56,7 @@ def make_payment(
         status="paid"
     )
 
-    # 5. Update order status
-    order.status = "delivered"
-
-    # 6. Save to database
+    # 5. Save the payment
     db.add(new_payment)
     db.commit()
     db.refresh(new_payment)
