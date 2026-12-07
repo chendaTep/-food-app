@@ -1,15 +1,9 @@
+
 """
 Owner endpoints: see orders for my restaurants, move them forward,
 and manage my menu.
 
-Put this file in backend/app/routers/owner.py and add to main.py:
-
-    from app.routers import owner
-    app.include_router(owner.router, prefix="/owner", tags=["owner"])
-
-(Copy the way main.py already includes the orders router.)
-
-"Owner" = the user whose id is in restaurants.owner_id. No role field needed.
+"Owner" = the user whose id is in restaurants.owner_id.
 """
 from decimal import Decimal
 
@@ -21,6 +15,7 @@ from app.database import get_db
 from app.core.dependencies import get_current_user
 from app.models.menu_item import MenuItem
 from app.models.order import Order
+from app.models.payment import Payment
 from app.models.restaurant import Restaurant
 from app.models.user import User
 from app.schemas.order import OrderResponse
@@ -28,8 +23,11 @@ from app.schemas.order import OrderResponse
 router = APIRouter()
 
 # The owner moves an order forward one step at a time.
-# "delivered" is NOT here: the customer sets it when they click Pay.
-NEXT_STATUS = {"pending": "preparing", "preparing": "on_the_way"}
+NEXT_STATUS = {
+    "pending": "preparing",
+    "preparing": "on_the_way",
+    "on_the_way": "delivered",
+}
 
 
 class RestaurantOut(BaseModel):
@@ -55,12 +53,29 @@ class MenuItemOut(MenuItemIn):
     model_config = ConfigDict(from_attributes=True)
 
 
-def get_owned_restaurant(db: Session, restaurant_id: int, user: User) -> Restaurant:
-    restaurant = db.query(Restaurant).filter(Restaurant.id == restaurant_id).first()
+def get_owned_restaurant(
+    db: Session,
+    restaurant_id: int,
+    user: User
+) -> Restaurant:
+    restaurant = (
+        db.query(Restaurant)
+        .filter(Restaurant.id == restaurant_id)
+        .first()
+    )
+
     if not restaurant:
-        raise HTTPException(status_code=404, detail="Restaurant not found")
+        raise HTTPException(
+            status_code=404,
+            detail="Restaurant not found"
+        )
+
     if restaurant.owner_id != user.id:
-        raise HTTPException(status_code=403, detail="This is not your restaurant")
+        raise HTTPException(
+            status_code=403,
+            detail="This is not your restaurant"
+        )
+
     return restaurant
 
 
@@ -88,46 +103,90 @@ def owner_orders(
 ):
     return (
         db.query(Order)
-        .join(Restaurant, Order.restaurant_id == Restaurant.id)
+        .join(
+            Restaurant,
+            Order.restaurant_id == Restaurant.id
+        )
         .filter(Restaurant.owner_id == current_user.id)
         .order_by(Order.created_at.desc())
         .all()
     )
 
 
-@router.post("/orders/{order_id}/advance", response_model=OrderResponse)
+@router.post(
+    "/orders/{order_id}/advance",
+    response_model=OrderResponse
+)
 def advance_order(
     order_id: int,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    order = db.query(Order).filter(Order.id == order_id).first()
-    if not order:
-        raise HTTPException(status_code=404, detail="Order not found")
+    order = (
+        db.query(Order)
+        .filter(Order.id == order_id)
+        .first()
+    )
 
-    get_owned_restaurant(db, order.restaurant_id, current_user)
+    if not order:
+        raise HTTPException(
+            status_code=404,
+            detail="Order not found"
+        )
+
+    get_owned_restaurant(
+        db,
+        order.restaurant_id,
+        current_user
+    )
+
+    # Payment must exist and be paid before delivery is confirmed.
+    if order.status == "on_the_way":
+        payment = (
+            db.query(Payment)
+            .filter(Payment.order_id == order.id)
+            .first()
+        )
+
+        if not payment or payment.status != "paid":
+            raise HTTPException(
+                status_code=400,
+                detail="Waiting for the customer to pay and confirm"
+            )
 
     next_status = NEXT_STATUS.get(order.status)
+
     if not next_status:
         raise HTTPException(
-            status_code=400, detail="You can't move this order any further"
+            status_code=400,
+            detail="You can't move this order any further"
         )
 
     order.status = next_status
+
     db.commit()
     db.refresh(order)
+
     return order
 
 
 # ---------- menu ----------
 
-@router.get("/restaurants/{restaurant_id}/menu", response_model=list[MenuItemOut])
+@router.get(
+    "/restaurants/{restaurant_id}/menu",
+    response_model=list[MenuItemOut]
+)
 def owner_menu(
     restaurant_id: int,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    get_owned_restaurant(db, restaurant_id, current_user)
+    get_owned_restaurant(
+        db,
+        restaurant_id,
+        current_user
+    )
+
     return (
         db.query(MenuItem)
         .filter(MenuItem.restaurant_id == restaurant_id)
@@ -136,18 +195,32 @@ def owner_menu(
     )
 
 
-@router.post("/restaurants/{restaurant_id}/menu", response_model=MenuItemOut, status_code=201)
+@router.post(
+    "/restaurants/{restaurant_id}/menu",
+    response_model=MenuItemOut,
+    status_code=201
+)
 def add_menu_item(
     restaurant_id: int,
     data: MenuItemIn,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    get_owned_restaurant(db, restaurant_id, current_user)
-    item = MenuItem(restaurant_id=restaurant_id, **data.model_dump())
+    get_owned_restaurant(
+        db,
+        restaurant_id,
+        current_user
+    )
+
+    item = MenuItem(
+        restaurant_id=restaurant_id,
+        **data.model_dump()
+    )
+
     db.add(item)
     db.commit()
     db.refresh(item)
+
     return item
 
 
@@ -158,14 +231,28 @@ def update_menu_item(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    item = db.query(MenuItem).filter(MenuItem.id == item_id).first()
-    if not item:
-        raise HTTPException(status_code=404, detail="Menu item not found")
+    item = (
+        db.query(MenuItem)
+        .filter(MenuItem.id == item_id)
+        .first()
+    )
 
-    get_owned_restaurant(db, item.restaurant_id, current_user)
+    if not item:
+        raise HTTPException(
+            status_code=404,
+            detail="Menu item not found"
+        )
+
+    get_owned_restaurant(
+        db,
+        item.restaurant_id,
+        current_user
+    )
 
     for field, value in data.model_dump().items():
         setattr(item, field, value)
+
     db.commit()
     db.refresh(item)
+
     return item

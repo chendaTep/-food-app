@@ -30,23 +30,16 @@ def make_payment(
             detail="Order not found"
         )
 
-    # 2. Check payment status
-    if order.status != "on_the_way":
-      raise HTTPException(status_code=400, detail="You can pay once the order is on the way")
-    
-
-    # 3. Check existing payment
+    # 2. Check whether payment already exists
     existing_payment = db.query(Payment).filter(
         Payment.order_id == order.id
     ).first()
 
+    # Return the existing payment instead of showing an error
     if existing_payment:
-        raise HTTPException(
-            status_code=400,
-            detail="Payment already exists"
-        )
+        return existing_payment
 
-    # 4. Create mock payment
+    # 3. Create mock card payment
     new_payment = Payment(
         order_id=order.id,
         amount=order.total,
@@ -54,10 +47,7 @@ def make_payment(
         status="paid"
     )
 
-    # 5. Update order status
-    order.status = "delivered"
-
-    # 6. Save to database
+    # 4. Save payment to database
     db.add(new_payment)
     db.commit()
     db.refresh(new_payment)
