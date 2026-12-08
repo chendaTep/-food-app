@@ -1,4 +1,3 @@
-
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
@@ -18,7 +17,6 @@ def make_payment(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
-    # 1. Find the customer's order
     order = db.query(Order).filter(
         Order.id == order_id,
         Order.user_id == current_user.id
@@ -30,16 +28,19 @@ def make_payment(
             detail="Order not found"
         )
 
-    # 2. Check whether payment already exists
     existing_payment = db.query(Payment).filter(
         Payment.order_id == order.id
     ).first()
 
-    # Return the existing payment instead of showing an error
     if existing_payment:
         return existing_payment
 
-    # 3. Create mock card payment
+    if order.status != "pending":
+        raise HTTPException(
+            status_code=400,
+            detail="Only pending orders can be paid"
+        )
+
     new_payment = Payment(
         order_id=order.id,
         amount=order.total,
@@ -47,7 +48,6 @@ def make_payment(
         status="paid"
     )
 
-    # 4. Save payment to database
     db.add(new_payment)
     db.commit()
     db.refresh(new_payment)
