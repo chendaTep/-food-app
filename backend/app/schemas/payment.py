@@ -1,8 +1,12 @@
-
 from datetime import datetime
 from decimal import Decimal
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
+
+
+class PaymentCreate(BaseModel):
+    method: Literal["card", "cash", "mock"] = "mock"
 
 
 class PaymentResponse(BaseModel):

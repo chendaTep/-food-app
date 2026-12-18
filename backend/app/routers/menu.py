@@ -1,10 +1,8 @@
-
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models.menu_item import MenuItem
-from fastapi import APIRouter, Depends, HTTPException, status
 from app.core.dependencies import require_role
 from app.models.restaurant import Restaurant
 from app.models.user import User
@@ -13,6 +11,7 @@ router = APIRouter(prefix="/menu", tags=["Menu"])
 
 
 @router.get("", response_model=list[MenuItemResponse])
+@router.get("/", response_model=list[MenuItemResponse], include_in_schema=False)
 def list_menu_items(restaurant_id: int | None = None, db: Session = Depends(get_db)):
     query = db.query(MenuItem).filter(MenuItem.is_available == True)
     if restaurant_id is not None:
@@ -20,6 +19,7 @@ def list_menu_items(restaurant_id: int | None = None, db: Session = Depends(get_
     return query.all() 
 
 @router.post("", response_model=MenuItemResponse, status_code=status.HTTP_201_CREATED)
+@router.post("/", response_model=MenuItemResponse, status_code=status.HTTP_201_CREATED, include_in_schema=False)
 def create_menu_item(
     data: MenuItemCreate,
     user: User = Depends(require_role("owner", "admin")),

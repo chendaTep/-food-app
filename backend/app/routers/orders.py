@@ -17,6 +17,7 @@ router = APIRouter()
 
 
 @router.post("/", response_model=OrderResponse, status_code=201)
+@router.post("", response_model=OrderResponse, status_code=201, include_in_schema=False)
 def create_order(
     order_data: OrderCreate,
     db: Session = Depends(get_db),
@@ -89,6 +90,7 @@ def create_order(
     return new_order
 
 @router.get("/", response_model=list[OrderResponse])
+@router.get("", response_model=list[OrderResponse], include_in_schema=False)
 def get_my_orders(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)

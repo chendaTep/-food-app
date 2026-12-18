@@ -13,12 +13,14 @@ router = APIRouter()
 
 
 @router.get("", response_model=List[RestaurantResponse])
+@router.get("/", response_model=List[RestaurantResponse], include_in_schema=False)
 def list_restaurants(db: Session = Depends(get_db)):
     restaurants = db.query(Restaurant).filter(Restaurant.is_active == True).all()
     return restaurants
 
 
 @router.post("", response_model=RestaurantResponse, status_code=201)
+@router.post("/", response_model=RestaurantResponse, status_code=201, include_in_schema=False)
 def create_restaurant(
     data: RestaurantCreate,
     user: User = Depends(require_role("owner", "admin")),

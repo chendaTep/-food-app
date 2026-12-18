@@ -11,7 +11,6 @@ from app.core.config import settings
 from app.database import Base, engine, get_db
 from app.routers import (
     auth,
-    cart,
     menu,
     orders,
     payments,
@@ -67,12 +66,6 @@ app.include_router(
     search.router,
     prefix="/search",
     tags=["Search"],
-)
-
-app.include_router(
-    cart.router,
-    prefix="/cart",
-    tags=["Cart"],
 )
 
 app.include_router(

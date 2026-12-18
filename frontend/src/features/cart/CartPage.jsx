@@ -88,9 +88,17 @@ export default function CartPage() {
 
       // 2. Process mock card payment if selected.
       if (paymentMethod === "card") {
-        await apiFetch(`/payments/${order.id}`, {
-          method: "POST",
-        });
+        try {
+          await apiFetch(`/payments/${order.id}`, {
+            method: "POST",
+            body: JSON.stringify({ method: "card" }),
+          });
+        } catch {
+          // Order was already placed; let user complete payment on order details.
+          clearCart();
+          navigate(`/orders/${order.id}`);
+          return;
+        }
       }
 
       // 3. Clear the cart and open order details.

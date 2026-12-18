@@ -13,6 +13,7 @@ router = APIRouter(tags=["Search"])
 
 
 @router.get("", response_model=List[RestaurantResponse])
+@router.get("/", response_model=List[RestaurantResponse], include_in_schema=False)
 def search_restaurants(
     q: str = "",
     address: str = "",

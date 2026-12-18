@@ -3,7 +3,6 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models.user import User
-from app.schemas.users import UserResponse, ProfileUpdate, PasswordChange
 from app.core.security import hash_password, verify_password
 from app.core.dependencies import get_current_user
 

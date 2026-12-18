@@ -22,7 +22,7 @@ export default function RestaurantManagePage() {
     // Fetch existing restaurants
     const fetchRestaurants = async () => {
         try {
-            const data = await apiFetch("/restaurants/");
+            const data = await apiFetch("/restaurants");
             setRestaurants(data);
         } catch (err) {
             setError(err.message || "Failed to load restaurants.");
@@ -42,7 +42,7 @@ export default function RestaurantManagePage() {
         setSuccessMsg("");
 
         try {
-            await apiFetch("/restaurants/", {
+            await apiFetch("/restaurants", {
                 method: "POST",
                 body: JSON.stringify({
                     name,

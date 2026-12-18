@@ -44,14 +44,14 @@ export default function OrderDetails() {
             try {
                 const [data, list] = await Promise.all([
                     apiFetch(`/orders/${orderId}`),
-                    apiFetch("/restaurants/").catch(() => []),
+                    apiFetch("/restaurants").catch(() => []),
                 ]);
 
                 setOrder(data);
 
                 // Load food images from the restaurant menu.
                 const menu = await apiFetch(
-                    `/restaurants/${data.restaurant_id}/menu`
+                    `/menu?restaurant_id=${data.restaurant_id}`
                 ).catch(() => []);
 
                 setImages(
@@ -82,6 +82,26 @@ export default function OrderDetails() {
         loadOrder();
     }, [orderId]);
 
+    const orderStatus = order?.status;
+
+    // Auto-refresh active orders so customer sees owner status updates.
+    useEffect(() => {
+        if (!orderStatus || orderStatus === "delivered" || orderStatus === "cancelled") {
+            return;
+        }
+
+        const timer = setInterval(async () => {
+            try {
+                const fresh = await apiFetch(`/orders/${orderId}`);
+                setOrder(fresh);
+            } catch {
+                // Ignore background refresh failures
+            }
+        }, 10000);
+
+        return () => clearInterval(timer);
+    }, [orderId, orderStatus]);
+
     // Handle mock payment.
     async function handlePayment() {
         if (order.status !== "on_the_way") {
@@ -96,12 +116,12 @@ export default function OrderDetails() {
             setPaymentError("");
             setPaymentSuccess(false);
 
-            await apiFetch(`/payments/${orderId}`, {
+            const payment = await apiFetch(`/payments/${orderId}`, {
                 method: "POST",
+                body: JSON.stringify({ method: "mock" }),
             });
 
-            // Payment is successful.
-            // Do NOT change order status to delivered here.
+            setOrder((prev) => (prev ? { ...prev, payment } : prev));
             setPaymentSuccess(true);
 
         } catch (err) {
@@ -422,11 +442,15 @@ export default function OrderDetails() {
 
                                     <div>
                                         <p className="font-bold text-slate-800">
-                                            Mock Payment
+                                            {order.payment?.method === "card"
+                                                ? "Card Payment (Demo)"
+                                                : "Mock Payment"}
                                         </p>
 
                                         <p className="mt-1 text-xs text-slate-500">
-                                            Demo payment method
+                                            {alreadyPaid
+                                                ? "Paid"
+                                                : "Pay when order is on the way"}
                                         </p>
                                     </div>
                                 </div>

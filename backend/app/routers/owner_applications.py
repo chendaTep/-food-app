@@ -22,6 +22,12 @@ router = APIRouter(tags=["Owner Applications"])
     response_model=OwnerApplicationResponse,
     status_code=status.HTTP_201_CREATED,
 )
+@router.post(
+    "",
+    response_model=OwnerApplicationResponse,
+    status_code=status.HTTP_201_CREATED,
+    include_in_schema=False,
+)
 def apply_to_become_owner(
     application_data: OwnerApplicationCreate,
     db: Session = Depends(get_db),
@@ -74,6 +80,7 @@ def get_my_applications(
 
 # 3. Admin views all applications
 @router.get("/", response_model=list[OwnerApplicationResponse])
+@router.get("", response_model=list[OwnerApplicationResponse], include_in_schema=False)
 def get_all_applications(
     db: Session = Depends(get_db),
     admin: User = Depends(require_role("admin")),

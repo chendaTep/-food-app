@@ -2,29 +2,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { apiFetch } from "../../api/client";
-
-// Badge colour per order status
-const STATUS_STYLE = {
-  pending: "bg-amber-100 text-amber-700",
-  paid: "bg-green-100 text-green-700",
-  preparing: "bg-blue-100 text-blue-700",
-  delivering: "bg-purple-100 text-purple-700",
-  delivered: "bg-green-100 text-green-700",
-  completed: "bg-green-100 text-green-700",
-  cancelled: "bg-red-100 text-red-700",
-};
-
-function StatusBadge({ status }) {
-  const style = STATUS_STYLE[status] || "bg-gray-100 text-gray-600";
-
-  return (
-    <span
-      className={`inline-flex rounded-full px-3 py-1.5 text-xs font-bold uppercase tracking-wide ${style}`}
-    >
-      {status}
-    </span>
-  );
-}
+import { StatusBadge } from "./OrderStatus";
 
 export default function MyOrders() {
   const [orders, setOrders] = useState([]);
@@ -37,7 +15,7 @@ export default function MyOrders() {
       try {
         const [data, list] = await Promise.all([
           apiFetch("/orders/"),
-          apiFetch("/restaurants/"),
+          apiFetch("/restaurants").catch(() => []),
         ]);
 
         setOrders(data);
@@ -186,8 +164,19 @@ export default function MyOrders() {
                         </div>
                       </div>
 
-                      <div className="sm:pt-1">
+                      <div className="flex flex-wrap items-center gap-2 sm:pt-1">
                         <StatusBadge status={order.status} />
+                        {order.status !== "cancelled" && (
+                          <span
+                            className={`rounded-full px-3 py-1 text-xs font-bold ${
+                              order.payment?.status === "paid"
+                                ? "bg-green-50 text-green-700"
+                                : "bg-amber-50 text-amber-700"
+                            }`}
+                          >
+                            {order.payment?.status === "paid" ? "Paid" : "Unpaid"}
+                          </span>
+                        )}
                       </div>
                     </div>
 

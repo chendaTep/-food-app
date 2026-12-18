@@ -51,6 +51,14 @@ function OrdersTab({ restaurantId }) {
 
   useEffect(() => {
     loadOrders();
+
+    const timer = setInterval(loadOrders, 10000);
+    window.addEventListener("owner-orders-changed", loadOrders);
+
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("owner-orders-changed", loadOrders);
+    };
   }, []);
 
   async function advance(orderId) {
@@ -167,7 +175,7 @@ function OrdersTab({ restaurantId }) {
                   <div className="flex flex-wrap items-center gap-2">
                     <StatusBadge status={order.status} />
 
-                    {order.status === "on_the_way" && (
+                    {order.status !== "cancelled" && (
                       <span
                         className={`rounded-full px-3 py-1 text-xs font-bold ${
                           isPaid
