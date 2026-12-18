@@ -8,7 +8,6 @@ import {
   getExtra,
   updateExtra,
 } from "../../api/userApi";
-import "./ProfilePage.css";
 
 // Crop the picture to a centered square and resize it
 function resizeImage(file, size = 256) {

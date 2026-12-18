@@ -11,7 +11,8 @@ export function AuthProvider({ children }) {
   function login(data) {
     // data = { id, name, email, role, access_token }
     localStorage.setItem("token", data.access_token);
-    const { access_token, ...userInfo } = data;
+    const userInfo = { ...data };
+    delete userInfo.access_token;
     localStorage.setItem("user", JSON.stringify(userInfo));
     setUser(userInfo);
   }
