@@ -1,4 +1,3 @@
-
 import { Routes, Route } from "react-router-dom";
 
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -28,13 +27,15 @@ import CreateOrder from "./features/orders/CreateOrder";
 import MyOrders from "./features/orders/MyOrders";
 import OrderDetails from "./features/orders/OrderDetails";
 
-// Owner: incoming orders + menu
+// Owner & Applications
 import OwnerPage from "./features/owner/OwnerPage";
+import BecomeOwnerPage from "./features/owner/BecomeOwnerPage";
+import AdminDashboardPage from "./features/admin/AdminDashboardPage";
 
 export default function App() {
   return (
     <Routes>
-      {/* Pages without the navbar */}
+      {/* Auth pages without the navbar */}
       <Route
         path="/login"
         element={
@@ -53,32 +54,61 @@ export default function App() {
         }
       />
 
-      {/* Pages that need login, inside Layout */}
-      <Route
-        element={
-          <ProtectedRoute>
-            <Layout />
-          </ProtectedRoute>
-        }
-      >
+      {/* Main app layout — browsing & cart are public; ordering & account pages require login */}
+      <Route element={<Layout />}>
+        {/* Public guest-accessible browsing & cart */}
         <Route path="/" element={<HomePage />} />
-
-        {/* Restaurant */}
         <Route path="/restaurants/:id" element={<RestaurantPage />} />
-
-        {/* Menu */}
         <Route path="/menu" element={<MenuPage />} />
-
-        {/* Profile */}
-        <Route path="/profile" element={<ProfilePage />} />
-
-        {/* Search */}
         <Route path="/search" element={<SearchPage />} />
-
-        {/* Cart */}
         <Route path="/cart" element={<CartPage />} />
 
-        {/* Restaurant Management */}
+        {/* Authenticated user routes */}
+        <Route
+          path="/profile"
+          element={
+            <ProtectedRoute>
+              <ProfilePage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/become-owner"
+          element={
+            <ProtectedRoute>
+              <BecomeOwnerPage />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Order Management */}
+        <Route
+          path="/orders"
+          element={
+            <ProtectedRoute>
+              <MyOrders />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/orders/create"
+          element={
+            <ProtectedRoute>
+              <CreateOrder />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/orders/:orderId"
+          element={
+            <ProtectedRoute>
+              <OrderDetails />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Owner & Admin routes */}
         <Route
           path="/manage-restaurants"
           element={
@@ -88,7 +118,6 @@ export default function App() {
           }
         />
 
-        {/* Owner */}
         <Route
           path="/owner"
           element={
@@ -98,10 +127,23 @@ export default function App() {
           }
         />
 
-        {/* Order Management */}
-        <Route path="/orders" element={<MyOrders />} />
-        <Route path="/orders/create" element={<CreateOrder />} />
-        <Route path="/orders/:orderId" element={<OrderDetails />} />
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute roles={["admin"]}>
+              <AdminDashboardPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/admin/applications"
+          element={
+            <ProtectedRoute roles={["admin"]}>
+              <AdminDashboardPage initialTab="applications" />
+            </ProtectedRoute>
+          }
+        />
       </Route>
     </Routes>
   );

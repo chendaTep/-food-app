@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { searchRestaurants } from "../../api/searchApi";
 
 const DEFAULT_IMAGE = "/images/restaurant-placeholder.png";
@@ -230,9 +231,10 @@ export default function SearchPage() {
                 {!loading && restaurants.length > 0 && (
                     <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                         {restaurants.map((r) => (
-                            <div
+                            <Link
                                 key={r.id}
-                                className="group overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl"
+                                to={`/restaurants/${r.id}`}
+                                className="group block overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-orange-200 hover:shadow-xl"
                             >
                                 {/* Restaurant Image */}
                                 <div className="h-52 overflow-hidden bg-orange-50">
@@ -249,9 +251,14 @@ export default function SearchPage() {
 
                                 {/* Restaurant Information */}
                                 <div className="p-5">
-                                    <h3 className="text-xl font-bold text-slate-800">
-                                        {r.name}
-                                    </h3>
+                                    <div className="flex items-start justify-between gap-3">
+                                        <h3 className="text-xl font-bold text-slate-800 transition group-hover:text-orange-600">
+                                            {r.name}
+                                        </h3>
+                                        <span className="shrink-0 rounded-lg bg-orange-50 px-2.5 py-1 text-xs font-bold text-orange-600">
+                                            View Menu
+                                        </span>
+                                    </div>
 
                                     <p className="mt-2 min-h-12 text-sm leading-6 text-slate-500">
                                         {r.description || "Welcome to our restaurant. Discover delicious food here."}
@@ -273,7 +280,7 @@ export default function SearchPage() {
                                         )}
                                     </div>
                                 </div>
-                            </div>
+                            </Link>
                         ))}
                     </div>
                 )}

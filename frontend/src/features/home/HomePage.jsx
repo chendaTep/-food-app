@@ -79,23 +79,48 @@ export default function HomePage() {
           </span>
 
           <h1 className="mt-5 text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl lg:text-5xl">
-            Welcome, {user.name}!
+            {user ? `Welcome, ${user.name}!` : "Discover & Order Great Food"}
           </h1>
 
           <p className="mt-4 max-w-lg text-sm leading-7 text-orange-50 sm:text-base">
-            {message}
+            {user
+              ? message
+              : "Browse local restaurants and explore every menu first. Sign in whenever you're ready to place your order."}
           </p>
 
-          <div className="mt-7 flex flex-wrap items-center gap-3 text-sm font-medium text-white/95">
-            <span className="flex items-center gap-2">
-              <span>✨</span>
-              Discover delicious food
-            </span>
-            <span className="hidden text-white/50 sm:inline">•</span>
-            <span className="flex items-center gap-2">
-              <span>🛵</span>
-              Order your favorites
-            </span>
+          <div className="mt-7 flex flex-wrap items-center gap-3">
+            <Link
+              to="/menu"
+              className="inline-flex items-center rounded-xl bg-white px-5 py-3 text-sm font-bold text-orange-600 shadow-sm transition hover:bg-orange-50"
+            >
+              Browse Full Menu →
+            </Link>
+
+            {!user && (
+              <>
+                <Link
+                  to="/login"
+                  className="inline-flex items-center rounded-xl border border-white/40 bg-white/10 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/20"
+                >
+                  Sign In
+                </Link>
+                <Link
+                  to="/register"
+                  className="inline-flex items-center rounded-xl border border-white/40 bg-white/10 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/20"
+                >
+                  Create Account
+                </Link>
+              </>
+            )}
+
+            {user?.role === "customer" && (
+              <Link
+                to="/become-owner"
+                className="inline-flex items-center rounded-xl border border-white/40 bg-white/10 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/20"
+              >
+                🏪 Own a restaurant? Apply now
+              </Link>
+            )}
           </div>
         </div>
 

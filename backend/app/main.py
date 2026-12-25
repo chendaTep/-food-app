@@ -10,6 +10,7 @@ from app import models
 from app.core.config import settings
 from app.database import Base, engine, get_db
 from app.routers import (
+    admin,
     auth,
     menu,
     orders,
@@ -90,6 +91,11 @@ app.include_router(
     prefix="/owner", 
     tags=["owner"]
     )
+app.include_router(
+    admin.router,
+    prefix="/admin",
+    tags=["Admin"],
+)
 
 
 # Root endpoint

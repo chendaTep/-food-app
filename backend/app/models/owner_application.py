@@ -30,3 +30,11 @@ class OwnerApplication(Base):
         "User",
         back_populates="owner_applications",
     )
+
+    @property
+    def applicant_name(self) -> str | None:
+        return self.user.name if self.user else None
+
+    @property
+    def applicant_email(self) -> str | None:
+        return self.user.email if self.user else None

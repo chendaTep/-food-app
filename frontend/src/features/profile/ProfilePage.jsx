@@ -1,5 +1,6 @@
 
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import {
   getProfile,
@@ -312,6 +313,35 @@ export default function ProfilePage() {
                     </p>
                   </div>
                 </div>
+
+                {role === "customer" && (
+                  <div className="mt-6 rounded-2xl border border-orange-100 bg-orange-50/70 p-4">
+                    <p className="text-xs font-bold uppercase tracking-wider text-orange-600">
+                      Partner with Munch
+                    </p>
+                    <p className="mt-1 text-xs leading-5 text-slate-600">
+                      Own a restaurant? Apply to upgrade your account and start
+                      accepting orders.
+                    </p>
+                    <Link
+                      to="/become-owner"
+                      className="mt-3 inline-flex w-full items-center justify-center rounded-xl bg-orange-500 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-orange-600"
+                    >
+                      🏪 Become an Owner
+                    </Link>
+                  </div>
+                )}
+
+                {role === "admin" && (
+                  <div className="mt-6">
+                    <Link
+                      to="/admin/applications"
+                      className="inline-flex w-full items-center justify-center rounded-xl border border-orange-200 bg-orange-50 px-4 py-2.5 text-xs font-bold text-orange-600 transition hover:bg-orange-100"
+                    >
+                      📋 Review Owner Applications
+                    </Link>
+                  </div>
+                )}
               </div>
             </div>
           </aside>

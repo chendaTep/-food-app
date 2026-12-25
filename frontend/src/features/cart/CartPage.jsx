@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { apiFetch } from "../../api/client";
+import { useAuth } from "../../context/AuthContext";
 import { useCart } from "../../context/CartContext";
 
 // Food image with a fallback when the image is missing.
@@ -37,6 +38,7 @@ export default function CartPage() {
     total,
   } = useCart();
 
+  const { user } = useAuth();
   const navigate = useNavigate();
 
   const [address, setAddress] = useState("");
@@ -45,8 +47,17 @@ export default function CartPage() {
   const [error, setError] = useState("");
 
   const formattedTotal = Number(total || 0).toFixed(2);
+  const authRedirectState = {
+    from: "/cart",
+    message: "Sign in to complete your order — your cart is saved!",
+  };
 
   async function handleCheckout() {
+    if (!user) {
+      navigate("/login", { state: authRedirectState });
+      return;
+    }
+
     if (items.length === 0) {
       setError("Your cart is empty.");
       return;
@@ -449,19 +460,44 @@ export default function CartPage() {
                 </div>
               )}
 
-              {/* Checkout button */}
-              <button
-                type="button"
-                onClick={handleCheckout}
-                disabled={submitting || items.length === 0}
-                className="mt-6 w-full rounded-xl bg-orange-500 px-5 py-4 font-bold text-white shadow-lg shadow-orange-500/20 transition hover:-translate-y-0.5 hover:bg-orange-600 disabled:cursor-not-allowed disabled:bg-slate-400 disabled:shadow-none"
-              >
-                {submitting
-                  ? "Processing your order..."
-                  : paymentMethod === "card"
-                    ? `Place Order & Pay · $${formattedTotal}`
-                    : `Place Order · $${formattedTotal}`}
-              </button>
+              {/* Checkout button or guest sign-in prompt */}
+              {user ? (
+                <button
+                  type="button"
+                  onClick={handleCheckout}
+                  disabled={submitting || items.length === 0}
+                  className="mt-6 w-full rounded-xl bg-orange-500 px-5 py-4 font-bold text-white shadow-lg shadow-orange-500/20 transition hover:-translate-y-0.5 hover:bg-orange-600 disabled:cursor-not-allowed disabled:bg-slate-400 disabled:shadow-none"
+                >
+                  {submitting
+                    ? "Processing your order..."
+                    : paymentMethod === "card"
+                      ? `Place Order & Pay · $${formattedTotal}`
+                      : `Place Order · $${formattedTotal}`}
+                </button>
+              ) : (
+                <div className="mt-6 space-y-3 rounded-2xl border border-orange-100 bg-orange-50/70 p-4">
+                  <p className="text-sm font-bold text-slate-800">
+                    Sign in to place your order
+                  </p>
+                  <p className="text-xs leading-5 text-slate-600">
+                    Your basket will be saved automatically while you sign in or create an account.
+                  </p>
+                  <Link
+                    to="/login"
+                    state={authRedirectState}
+                    className="block w-full rounded-xl bg-orange-500 px-5 py-3.5 text-center text-sm font-bold text-white shadow-lg shadow-orange-500/20 transition hover:bg-orange-600"
+                  >
+                    Sign In to Checkout · ${formattedTotal}
+                  </Link>
+                  <Link
+                    to="/register"
+                    state={authRedirectState}
+                    className="block w-full rounded-xl border border-orange-200 bg-white px-5 py-3 text-center text-sm font-bold text-orange-600 transition hover:bg-orange-50"
+                  >
+                    Create an Account
+                  </Link>
+                </div>
+              )}
 
               <div className="mt-5 flex items-center justify-center gap-2 text-xs text-slate-400">
                 <span>🔒</span>

@@ -15,7 +15,12 @@ export async function apiFetch(path, options = {}) {
   const data = await res.json().catch(() => null);
 
   if (!res.ok) {
-    throw new Error(data?.detail || `Request failed (${res.status})`);
+    const detail = Array.isArray(data?.detail)
+      ? data.detail[0]?.msg || `Request failed (${res.status})`
+      : data?.detail;
+    const error = new Error(detail || `Request failed (${res.status})`);
+    error.status = res.status;
+    throw error;
   }
 
   if (data === null && contentType.includes("text/html")) {

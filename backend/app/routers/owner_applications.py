@@ -1,6 +1,6 @@
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 from sqlalchemy import func
 
 from app.database import get_db
@@ -72,6 +72,7 @@ def get_my_applications(
 ):
     return (
         db.query(OwnerApplication)
+        .options(joinedload(OwnerApplication.user))
         .filter(OwnerApplication.user_id == current_user.id)
         .order_by(OwnerApplication.created_at.desc())
         .all()
@@ -87,6 +88,7 @@ def get_all_applications(
 ):
     return (
         db.query(OwnerApplication)
+        .options(joinedload(OwnerApplication.user))
         .order_by(OwnerApplication.created_at.desc())
         .all()
     )
@@ -102,9 +104,12 @@ def approve_application(
     db: Session = Depends(get_db),
     admin: User = Depends(require_role("admin")),
 ):
-    application = db.query(OwnerApplication).filter(
-        OwnerApplication.id == application_id
-    ).first()
+    application = (
+        db.query(OwnerApplication)
+        .options(joinedload(OwnerApplication.user))
+        .filter(OwnerApplication.id == application_id)
+        .first()
+    )
 
     if not application:
         raise HTTPException(
@@ -174,9 +179,12 @@ def reject_application(
     db: Session = Depends(get_db),
     admin: User = Depends(require_role("admin")),
 ):
-    application = db.query(OwnerApplication).filter(
-        OwnerApplication.id == application_id
-    ).first()
+    application = (
+        db.query(OwnerApplication)
+        .options(joinedload(OwnerApplication.user))
+        .filter(OwnerApplication.id == application_id)
+        .first()
+    )
 
     if not application:
         raise HTTPException(
@@ -202,3 +210,32 @@ def reject_application(
         raise
 
     return application
+
+
+# 6. Admin deletes an application
+@router.delete("/{application_id}")
+def delete_application(
+    application_id: int,
+    db: Session = Depends(get_db),
+    admin: User = Depends(require_role("admin")),
+):
+    application = (
+        db.query(OwnerApplication)
+        .filter(OwnerApplication.id == application_id)
+        .first()
+    )
+
+    if not application:
+        raise HTTPException(
+            status_code=404,
+            detail="Application not found.",
+        )
+
+    try:
+        db.delete(application)
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+
+    return {"message": "Application deleted successfully."}
